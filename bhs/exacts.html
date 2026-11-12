@@ -55,27 +55,45 @@
     .card .key { font-size: .8em; text-align: center; margin: 4px 0; }
     .card .remarks { height: 92px; vertical-align: top; white-space: pre-wrap; }
     /* DI card: one A4 page, school fonts */
-    .card.di { direction: rtl; font-family: "Kanz Al Marjaan", "Amiri", "Traditional Arabic", serif; font-size: 15px; line-height: 1.15; }
-    .card.di .g { font-family: "AlFatemi", "Kanz Al Marjaan", serif; font-size: 17px; text-align: center; width: 58px; }
+    .card.di { direction: rtl; font-family: "Kanz Al Marjaan", "Amiri", "Traditional Arabic", serif; font-size: 13px; line-height: 1.05; padding: 8px 10px; }
+    .card.di th, .card.di td { padding: 1.5px 5px; }
+    .card.di table { margin-bottom: 4px; }
+    .card.di .top { grid-template-columns: 64px 1fr 64px; margin-bottom: 4px; }
+    .card.di .top img { max-height: 58px; }
+    .card.di .g { font-family: "AlFatemi", "Kanz Al Marjaan", serif; font-size: 15px; text-align: center; width: 52px; }
     .card.di .lat { direction: ltr; unicode-bidi: isolate; font-family: "Public Sans", Arial, sans-serif; font-size: 12px; }
     .card.di .num { font-family: "Kanz Al Marjaan", "Amiri", serif; }
-    .card.di .school { font-size: 22px; font-weight: normal; }
-    .card.di .hd { font-size: 17px; font-weight: normal; }
-    .card.di .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
-    .card.di .adab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .card.di .school { font-size: 19px; font-weight: normal; }
+    .card.di .hd { font-size: 15px; font-weight: normal; margin-top: 1px; }
+    .card.di .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+    .card.di .adab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+    .card.di .sigs { margin-top: 22px; }
     .card.di th { font-weight: normal; }
     .card.di .tot td { font-weight: normal; background: #efefef; }
-    .card.di .remarks { height: 80px; }
-    .card.di .key { font-size: 11px; }
-    /* Progress report: two pages (development | marks) */
-    .card.ex { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-size: 13.5px; }
-    .card.ex .school { font-size: 17px; }
-    .card.ex .hd { font-size: 14px; }
-    .card.ex .sec td:first-child { width: 66%; }
-    .card.ex .remarks { height: 130px; }
-    .pagebreak { border-top: 2px dashed #9aa3b2; margin: 22px auto 4px; max-width: 720px; position: relative; }
-    .pagebreak span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 8px; font: 12px "Public Sans", sans-serif; color: #5d6779; }
-    @media (max-width: 560px) { .card.di .row2, .card.di .adab { grid-template-columns: 1fr; } .card { padding: 8px; } .card .top { grid-template-columns: 52px 1fr 52px; } }
+    .card.di .remarks { height: 110px; }
+    .card.di .key { font-size: 11px; margin: 2px 0; }
+    /* Progress report: one page, Badri HOS template */
+    .card.ex { font-family: "Times New Roman", "Source Serif 4", Georgia, serif; font-size: 12.5px; line-height: 1.15; padding: 10px 14px; }
+    .card.ex th, .card.ex td { padding: 2.5px 6px; }
+    .card.ex table { margin-bottom: 9px; }
+    .card.ex .top { grid-template-columns: 70px 1fr 70px; margin-bottom: 6px; }
+    .card.ex .top img { max-height: 62px; }
+    .card.ex .school { font-size: 15px; line-height: 1.25; }
+    .card.ex .hd { font-size: 15px; margin: 0; }
+    .card.ex .info td { border: 1px solid #000; }
+    .card.ex .lbl { font-weight: 700; }
+    .card.ex .two td:first-child, .card.ex .two th:first-child { width: 47%; }
+    .card.ex .two td:first-child { font-weight: 700; }
+    .card.ex .two.dev td:first-child { font-weight: 400; }
+    .card.ex .two th { text-align: left; background: #fff; }
+    .card.ex .sect { background: #d9d9d9; }
+    .card.ex .ovr td { font-weight: 700; }
+    .card.ex .remarks { height: 90px; }
+    .card.ex .sigs { margin-top: 34px; font-size: 12.5px; }
+    .card.ex .sigs div { border-top: 0; }
+    .card.ex .sigs div::before { content: ""; display: block; width: 78%; margin: 0 auto 4px; border-top: 1px solid #555; }
+    .card.ex .foot { text-align: center; font-size: 10px; margin: 6px 0 0; }
+    @media (max-width: 560px) { body:not(.fitting) .card.di .row2, body:not(.fitting) .card.di .adab { grid-template-columns: 1fr; } body:not(.fitting) .card { padding: 8px; } body:not(.fitting) .card .top { grid-template-columns: 52px 1fr 52px !important; } }
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
       body { background: #fff; }
@@ -84,23 +102,10 @@
       .panel { box-shadow: none; padding: 0; }
       .card { margin: 0 auto; max-width: none; }
       .card th, .card .sect, .card .tot td, .card .U { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .card.di { font-size: 13px; line-height: 1.05; padding: 8px 10px; }
-      .card.di th, .card.di td { padding: 1.5px 5px; }
-      .card.di table { margin-bottom: 4px; }
-      .card.di .g { font-size: 15px; width: 52px; }
-      .card.di .top { grid-template-columns: 64px 1fr 64px; margin-bottom: 4px; }
-      .card.di .top img { max-height: 58px; }
-      .card.di .school { font-size: 19px; }
-      .card.di .hd { font-size: 15px; margin-top: 1px; }
-      .card.di .row2, .card.di .adab { gap: 6px; }
-      .card.di .remarks { height: 120px; }
-      .card.di .sigs { margin-top: 22px; }
-      .card.di .key { margin: 2px 0; }
       .card.di .row2, .card.di .adab { grid-template-columns: 1fr 1fr; }
-      .pagebreak { break-before: page; page-break-before: always; border: 0; margin: 0; height: 0; }
-      .pagebreak span { display: none; }
-      .card.ex .remarks { height: 230px; }
-      .card.ex.p2 .sigs { margin-top: 60px; }
+      .card { break-inside: avoid; page-break-inside: avoid; }
+      .card.di .remarks { height: 120px; }
+      .card.ex .remarks { height: 110px; }
     }
   </style>
 </head>
@@ -123,7 +128,7 @@
         <button class="go" id="go" type="submit">Show Report Card</button>
       </form>
       <div id="out"></div>
-      <div class="actions no-print" id="actions" hidden><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+      <div class="actions no-print" id="actions" hidden><button type="button" onclick="fitForPrint(); window.print();">Print / Save as PDF</button></div>
     </div>
   </div>
 
@@ -229,34 +234,48 @@
     function renderEx(r) {
       var s = r.student;
       var h = '<div class="card ex">' +
-        '<div class="top">' + LOGOS + '<div class="mid"><p class="school">MSB Educational Institute &mdash; Badri</p>' +
-        '<p class="hd">' + esc(r.heading) + "</p></div>" + LOGO_BHS + "</div>" +
-        "<table><tr><th style=\"width:20%\">Student's Name:</th><td>" + show(s.name) + "</td><th style=\"width:10%\">Class:</th><td class=\"c\" style=\"width:24%\">" + esc(s.classLabel) + "</td></tr>" +
-        "<tr><th>ITS / Roll No:</th><td>" + show(s.its) + " &nbsp;/&nbsp; " + show(s.roll) + "</td><th>Age:</th><td class=\"c\">" + show(s.age) + "</td></tr>" +
-        (r.date ? '<tr><th>Date:</th><td colspan="3">' + esc(r.date) + "</td></tr>" : "") + "</table>";
-      h += '<table class="sec">';
+        '<div class="top">' + LOGOS + '<div class="mid">' + r.schoolLines.map(function (x) { return '<p class="school">' + esc(x) + "</p>"; }).join("") +
+        '<p class="hd">' + esc(r.heading) + "</p></div>" + LOGO_BHS + "</div>";
+      h += '<table class="info"><tr><td colspan="2"><span class="lbl">Student\'s Name:</span> ' + show(s.name) + '</td><td style="width:30%"><span class="lbl">Class:</span> ' + esc(s.classLabel) + "</td></tr>" +
+        '<tr><td style="width:36%"><span class="lbl">ITS NO:</span> ' + show(s.its) + '</td><td><span class="lbl">Age:</span> ' + (s.age ? esc(s.age) : "") +
+        '</td><td><span class="lbl">Date:</span> ' + (r.date ? esc(r.date) : "") + "</td></tr></table>";
+      h += '<table class="two"><tr><th>Subject</th><th>Obtained Grade</th></tr>' +
+        r.subjects.map(function (x) { return "<tr><td>" + esc(x.subject) + '</td><td' + (x.grade === "U" ? ' class="U"' : "") + ">" + (x.grade ? esc(x.grade) : "") + "</td></tr>"; }).join("") +
+        '<tr class="ovr"><td>Overall Grade</td><td' + (r.overallGrade === "U" ? ' class="U"' : "") + ">" + (r.overallGrade ? esc(r.overallGrade) : "") + "</td></tr></table>";
+      h += '<table class="two dev">';
       r.development.forEach(function (d) {
-        h += '<tr><td class="sect" colspan="2">' + esc(d.title.toUpperCase()) + "</td></tr>" +
-          d.rows.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td>" + show(x.value) + "</td></tr>"; }).join("");
+        h += '<tr><td class="sect" colspan="2" style="font-weight:700">' + esc(d.title.toUpperCase()) + "</td></tr>" +
+          d.rows.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td>" + (x.value ? esc(x.value) : "") + "</td></tr>"; }).join("");
       });
       h += "</table>";
-      h += '</div><div class="pagebreak"><span>page 2</span></div><div class="card ex p2">';
-      h += '<table><tr><td class="sect" colspan="4">FORMATIVE ASSESSMENT</td></tr>' +
-        '<tr><th>Subject</th><th class="c">Max Marks</th><th class="c">Obtained Marks</th><th class="c">Grade</th></tr>' +
-        r.formative.map(function (x) {
-          return "<tr><td>" + esc(x.subject) + '</td><td class="c">' + show(x.max) + '</td><td class="c">' + show(x.marks) + "</td><td" + gcls(x.grade) + ">" + show(x.grade) + "</td></tr>";
-        }).join("") + "</table>";
-      h += '<table class="sec"><tr><td><b>Conduct</b></td><td class="c">' + show(r.conduct) + '</td></tr><tr><td><b>Arts</b></td><td class="c">' + show(r.arts) +
-        '</td></tr><tr><td><b>Co-curricular Activities</b></td><td' + gcls(r.activitiesGrade) + ">" + show(r.activitiesGrade) + "</td></tr></table>";
-      var att = r.attendance.present !== "" && r.attendance.total
-        ? esc(r.attendance.present) + " out of " + esc(r.attendance.total) + " school days"
-        : (r.attendance.present !== "" ? esc(r.attendance.present) + " days present" : "&mdash;");
-      h += '<table class="sec"><tr><td><b>Overall Grade</b></td><td' + gcls(r.overallGrade) + ' style="font-weight:700">' + show(r.overallGrade) + "</td></tr>" +
-        '<tr><td><b>Attendance</b> (days present out of school days)</td><td class="c" style="width:34%">' + att + "</td></tr></table>";
-      h += "<table><tr><th style=\"text-align:left\">Teacher's Remarks</th></tr><tr><td class=\"remarks\">" + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
-      h += '<p class="key">A+ (90% and above), A (80%+), B (70%+), C (60%+), D (50%+), E (40%+), U (below 40%)</p>';
-      h += '<div class="sigs">' + r.signatures.map(function (x) { return "<div>" + esc(x.name) + (x.name ? "<br>" : "") + esc(x.title) + "</div>"; }).join("") + "</div></div>";
+      h += '<table style="margin-top:-9px"><tr><td style="width:32%"><span class="lbl">Attendance:</span></td><td style="width:34%"><span class="lbl">Total Days:</span> ' + (r.attendance.total ? esc(r.attendance.total) : "") +
+        '</td><td><span class="lbl">Total Present:</span> ' + (r.attendance.present !== "" ? esc(r.attendance.present) : "") + "</td></tr></table>";
+      h += '<table><tr><td style="width:15%" class="lbl">Teachers Remarks:</td><td class="remarks">' + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
+      h += '<div class="sigs">' + r.signatures.map(function (x) { return "<div>" + (x.name ? esc(x.name) : "&nbsp;") + "<br>" + esc(x.title) + "</div>"; }).join("") + "</div>";
+      h += '<p class="foot">' + esc(r.footer) + "</p></div>";
       return h;
+    }
+
+    // ---- Always one printed page: if a card would run over (long remarks, small
+    // paper, phone printing), shrink it just enough to fit. Measured at print width.
+    var PRINT_W = 718, PRINT_H = 975;   // px at 96 dpi: fits A4 and US Letter with 8 mm margins
+    function fitForPrint() {
+      document.body.classList.add("fitting");
+      [].forEach.call(document.querySelectorAll("#out .card"), function (c) {
+        c.style.zoom = ""; c.style.width = PRINT_W + "px"; c.style.maxWidth = "none";
+        var z = Math.min(1, PRINT_H / c.offsetHeight);
+        if (z < 1) c.style.zoom = String(Math.floor(z * 1000) / 1000);
+      });
+    }
+    function unfit() {
+      document.body.classList.remove("fitting");
+      [].forEach.call(document.querySelectorAll("#out .card"), function (c) { c.style.zoom = ""; c.style.width = ""; c.style.maxWidth = ""; });
+    }
+    window.addEventListener("beforeprint", fitForPrint);
+    window.addEventListener("afterprint", unfit);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("print");
+      if (mq.addListener) mq.addListener(function (e) { if (e.matches) fitForPrint(); else unfit(); });
     }
   </script>
 </body>
