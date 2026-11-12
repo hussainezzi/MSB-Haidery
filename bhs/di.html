@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BHS Report Card</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,30 +35,72 @@
     @media (max-width: 520px) { form { grid-template-columns: 1fr; } }
 
     /* ---- printed card look ---- */
-    .card { background: #fff; color: #000; border: 2px solid #000; margin: 18px auto 0; padding: 14px; max-width: 680px; }
-    .card table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-    .card th, .card td { border: 1px solid #000; padding: 4px 7px; vertical-align: middle; }
-    .card th { background: #ececec; }
-    .card .c { text-align: center; width: 70px; }
-    .card .tot td { font-weight: 700; background: #f6f6f6; }
+    @font-face { font-family: "Kanz Al Marjaan"; src: url("https://res.cloudinary.com/dmukvplh6/raw/upload/v1763627530/Kanz-al-Marjaan_g3jfoy.ttf") format("truetype"); font-display: swap; }
+    @font-face { font-family: "AlFatemi"; src: url("https://res.cloudinary.com/dmukvplh6/raw/upload/v1766129880/AlFATEMI152_xcdonh.ttf") format("truetype"); font-display: swap; }
+    .card { background: #fff; color: #000; border: 2px solid #000; margin: 18px auto 0; padding: 12px 14px; max-width: 720px; }
+    .card table { width: 100%; border-collapse: collapse; margin-bottom: 7px; }
+    .card th, .card td { border: 1px solid #000; padding: 3px 6px; vertical-align: middle; }
+    .card th { background: #ececec; font-weight: 600; }
+    .card .c { text-align: center; width: 64px; }
+    .card .tot td { font-weight: 700; background: #f4f4f4; }
     .card .U { background: var(--u); }
-    .card .school { text-align: center; font-weight: 700; margin: 0; }
-    .card .hd { text-align: center; font-weight: 700; margin: 2px 0 10px; }
-    .card .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; text-align: center; font-size: .9em; }
-    .card .sigs div { border-top: 1px solid #000; padding-top: 4px; }
-    .card .key { font-size: .82em; text-align: center; margin: 6px 0; }
-    .card.di { direction: rtl; font-family: "Amiri", "Traditional Arabic", "Times New Roman", serif; font-size: 15px; }
-    .card.di .lat { direction: ltr; unicode-bidi: isolate; }
-    .card.di .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .card.ex { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-size: 13.5px; }
-    .card.ex .sec td:first-child { width: 68%; }
     .card .sect { background: #dcdcdc; font-weight: 700; text-align: center; }
-    @media (max-width: 520px) { .card.di .grid2 { grid-template-columns: 1fr; } .card { padding: 8px; } }
+    .card .top { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .card .top img { width: 100%; max-height: 74px; object-fit: contain; }
+    .card .top .mid { text-align: center; }
+    .card .school { font-weight: 700; margin: 0; }
+    .card .hd { font-weight: 700; margin: 3px 0 0; }
+    .card .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; text-align: center; font-size: .92em; }
+    .card .sigs div { border-top: 1px solid #000; padding-top: 4px; }
+    .card .key { font-size: .8em; text-align: center; margin: 4px 0; }
+    .card .remarks { height: 92px; vertical-align: top; white-space: pre-wrap; }
+    /* DI card: one A4 page, school fonts */
+    .card.di { direction: rtl; font-family: "Kanz Al Marjaan", "Amiri", "Traditional Arabic", serif; font-size: 15px; line-height: 1.15; }
+    .card.di .g { font-family: "AlFatemi", "Kanz Al Marjaan", serif; font-size: 17px; text-align: center; width: 58px; }
+    .card.di .lat { direction: ltr; unicode-bidi: isolate; font-family: "Public Sans", Arial, sans-serif; font-size: 12px; }
+    .card.di .num { font-family: "Kanz Al Marjaan", "Amiri", serif; }
+    .card.di .school { font-size: 22px; font-weight: normal; }
+    .card.di .hd { font-size: 17px; font-weight: normal; }
+    .card.di .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .card.di .adab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .card.di th { font-weight: normal; }
+    .card.di .tot td { font-weight: normal; background: #efefef; }
+    .card.di .remarks { height: 80px; }
+    .card.di .key { font-size: 11px; }
+    /* Progress report: two pages (development | marks) */
+    .card.ex { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-size: 13.5px; }
+    .card.ex .school { font-size: 17px; }
+    .card.ex .hd { font-size: 14px; }
+    .card.ex .sec td:first-child { width: 66%; }
+    .card.ex .remarks { height: 130px; }
+    .pagebreak { border-top: 2px dashed #9aa3b2; margin: 22px auto 4px; max-width: 720px; position: relative; }
+    .pagebreak span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 8px; font: 12px "Public Sans", sans-serif; color: #5d6779; }
+    @media (max-width: 560px) { .card.di .row2, .card.di .adab { grid-template-columns: 1fr; } .card { padding: 8px; } .card .top { grid-template-columns: 52px 1fr 52px; } }
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
       body { background: #fff; }
+      .wrap { padding: 0; max-width: none; }
       .no-print { display: none !important; }
       .panel { box-shadow: none; padding: 0; }
-      .card { margin: 0 auto; }
+      .card { margin: 0 auto; max-width: none; }
+      .card th, .card .sect, .card .tot td, .card .U { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card.di { font-size: 13px; line-height: 1.05; padding: 8px 10px; }
+      .card.di th, .card.di td { padding: 1.5px 5px; }
+      .card.di table { margin-bottom: 4px; }
+      .card.di .g { font-size: 15px; width: 52px; }
+      .card.di .top { grid-template-columns: 64px 1fr 64px; margin-bottom: 4px; }
+      .card.di .top img { max-height: 58px; }
+      .card.di .school { font-size: 19px; }
+      .card.di .hd { font-size: 15px; margin-top: 1px; }
+      .card.di .row2, .card.di .adab { gap: 6px; }
+      .card.di .remarks { height: 120px; }
+      .card.di .sigs { margin-top: 22px; }
+      .card.di .key { margin: 2px 0; }
+      .card.di .row2, .card.di .adab { grid-template-columns: 1fr 1fr; }
+      .pagebreak { break-before: page; page-break-before: always; border: 0; margin: 0; height: 0; }
+      .pagebreak span { display: none; }
+      .card.ex .remarks { height: 230px; }
+      .card.ex.p2 .sigs { margin-top: 60px; }
     }
   </style>
 </head>
@@ -142,29 +184,43 @@
       }, function (e) { $("go").disabled = false; $("go").textContent = "Show Report Card"; msg("err", e); });
     });
 
+    var LOGOS = '<img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1760945089/MSB_Logo_roc2tc.png" alt="MSB logo">';
+    var LOGO_BHS = '<img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1765528689/BHS_LOGO_crop_atlgni.jpg" alt="BHS logo">';
+    function arDigits(v) { return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
+    function gcell(g) { return '<td class="g' + (g === "U" ? " U" : "") + '">' + show(g) + "</td>"; }
+
     function block(b) {
       var rows = b.rows.map(function (x) {
-        return "<tr" + (x.total ? ' class="tot"' : "") + "><td>" + esc(x.label) + "</td><td" + gcls(x.grade) + ">" + show(x.grade) + "</td></tr>";
+        return "<tr" + (x.total ? ' class="tot"' : "") + "><td>" + esc(x.label) + "</td>" + gcell(x.grade) + "</tr>";
       }).join("");
       return "<table>" + (b.title ? '<tr><th colspan="2">' + esc(b.title) + "</th></tr>" : "") + rows + "</table>";
+    }
+    function section(sec) {
+      return '<div><table><tr><td class="sect">' + esc(sec.title) + "</td></tr></table>" + sec.blocks.map(block).join("") + "</div>";
     }
 
     function renderDi(r) {
       var s = r.student;
+      var by = {};
+      r.sections.forEach(function (x) { by[x.title] = x; });
       var h = '<div class="card di">' +
-        '<p class="school">المدرسة السيفية البرهانية - حيدري</p>' +
-        '<p class="hd">' + esc(r.heading) + " &mdash; للسنة الدراسية " + esc(r.year) + "</p>" +
-        "<table><tr><th>الاسم:</th><td>" + show(s.name) + "</td><th>الدرجة:</th><td class=\"lat\">" + esc(r.grade + " " + r.section) + "</td></tr>" +
-        '<tr><th>Roll No:</th><td class="lat">' + show(s.roll) + '</td><th>ITS:</th><td class="lat">' + show(s.its) + "</td></tr></table>";
-      h += '<div class="grid2">';
-      r.sections.forEach(function (sec) {
-        h += "<div><table><tr><td class=\"sect\">" + esc(sec.title) + "</td></tr></table>" + sec.blocks.map(block).join("") + "</div>";
-      });
-      h += "</div>";
-      h += "<table><tr><td class=\"sect\" colspan=\"3\">Overall Achievement &mdash; المجموع</td></tr><tr><th></th><th>%</th><th>Grade</th></tr>" +
-        r.overall.map(function (o) { return "<tr><td>" + esc(o.label) + '</td><td class="c lat">' + show(o.pct) + "</td><td" + gcls(o.grade) + ">" + show(o.grade) + "</td></tr>"; }).join("") + "</table>";
-      h += "<table><tr><th>الامور التربوية &mdash; Tarbiyat App Usage</th><td>" + show(r.tarbiyat) + "</td></tr>" +
-        "<tr><th>ملاحظات &mdash; Remarks</th><td>" + show(r.remarks) + "</td></tr></table>";
+        '<div class="top">' + LOGOS + '<div class="mid"><p class="school">' + esc(r.school) + '</p>' +
+        '<p class="hd">' + esc(r.heading) + " &mdash; للسنة الدراسية " + esc(arDigits(r.year)) + "</p></div>" + LOGO_BHS + "</div>" +
+        "<table><tr><th>الاسم:</th><td>" + show(s.name) + "</td><th>الدرجة:</th><td>" + esc(r.darajaAr) + "</td></tr>" +
+        '<tr><th>رقم:</th><td class="num">' + show(arDigits(s.roll)) + '</td><th>ITS:</th><td class="num">' + show(arDigits(s.its)) + "</td></tr></table>";
+      var q = by["القراْن المجيد"], l = by["لسان الدعوة"], t = by["التدريب"], m = by["المواقيت الدينية"], a = by["الادب"];
+      h += '<div class="row2">' + section(q) + section(l) + "</div>";
+      h += '<div class="row2">' + section(t) + section(m) + "</div>";
+      if (a) {
+        h += '<table><tr><td class="sect">' + esc(a.title) + "</td></tr></table>" +
+          '<div class="adab"><div>' + block(a.blocks[0]) + "</div><div>" + block(a.blocks[1]) + block(a.blocks[2]) + "</div></div>";
+      }
+      h += '<table><tr><td class="sect" colspan="3">المجموع &mdash; <span class="lat">Overall Achievement</span></td></tr><tr><th></th><th class="c">%</th><th class="c">الدرجة</th></tr>' +
+        r.overall.map(function (o) {
+          var lbl = /[A-Za-z]/.test(o.label) ? '<span class="lat">' + esc(o.label) + "</span>" : esc(o.label);
+          return "<tr><td>" + lbl + '</td><td class="c num">' + show(arDigits(o.pct)) + "</td>" + gcell(o.grade) + "</tr>";
+        }).join("") + "</table>";
+      h += '<table><tr><th style="width:18%">ملاحظات</th><td class="remarks">' + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
       h += '<p class="key lat">' + esc(r.gradeKey) + "</p>";
       h += '<div class="sigs">' + r.signatures.map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("") + "</div></div>";
       return h;
@@ -173,26 +229,31 @@
     function renderEx(r) {
       var s = r.student;
       var h = '<div class="card ex">' +
-        '<p class="school">MSB Educational Institute &mdash; Badri</p>' +
-        '<p class="hd">' + esc(r.heading) + "</p>" +
-        "<table><tr><th style=\"width:22%\">Student's Name:</th><td>" + show(s.name) + "</td><td class=\"c\" style=\"width:16%\">" + esc(s.classLabel) + "</td></tr>" +
-        "<tr><th>ITS / Roll No:</th><td>" + show(s.its) + " &nbsp;/&nbsp; " + show(s.roll) + "</td><td class=\"c\">" + (r.date ? "Date: " + esc(r.date) : "") + "</td></tr></table>";
+        '<div class="top">' + LOGOS + '<div class="mid"><p class="school">MSB Educational Institute &mdash; Badri</p>' +
+        '<p class="hd">' + esc(r.heading) + "</p></div>" + LOGO_BHS + "</div>" +
+        "<table><tr><th style=\"width:20%\">Student's Name:</th><td>" + show(s.name) + "</td><th style=\"width:10%\">Class:</th><td class=\"c\" style=\"width:24%\">" + esc(s.classLabel) + "</td></tr>" +
+        "<tr><th>ITS / Roll No:</th><td>" + show(s.its) + " &nbsp;/&nbsp; " + show(s.roll) + "</td><th>Age:</th><td class=\"c\">" + show(s.age) + "</td></tr>" +
+        (r.date ? '<tr><th>Date:</th><td colspan="3">' + esc(r.date) + "</td></tr>" : "") + "</table>";
       h += '<table class="sec">';
       r.development.forEach(function (d) {
         h += '<tr><td class="sect" colspan="2">' + esc(d.title.toUpperCase()) + "</td></tr>" +
           d.rows.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td>" + show(x.value) + "</td></tr>"; }).join("");
       });
-      h += "<tr><td><b>Conduct</b></td><td>" + show(r.conduct) + "</td></tr><tr><td><b>Arts</b></td><td>" + show(r.arts) + "</td></tr>" +
-        "<tr><td><b>CO-CURRICULAR ACTIVITIES:</b></td><td>" + show(r.activities) + "</td></tr></table>";
-      function subj(title, list) {
-        return '<table><tr><td class="sect" colspan="2">' + title + '</td></tr><tr><th>Subject</th><th class="c" style="width:30%">Obtained Grade</th></tr>' +
-          list.map(function (x) { return "<tr><td>" + esc(x.subject) + "</td><td" + gcls(x.grade) + ">" + show(x.grade) + "</td></tr>"; }).join("") + "</table>";
-      }
-      h += subj("FORMATIVE ASSESSMENT", r.formative) + subj("FORMATIVE &amp; SUMMATIVE ASSESSMENT", r.formativeSummative);
-      h += "<table><tr><td><b>Overall Percentage:</b> " + show(r.overallPct) + "</td><td><b>Overall Grade:</b> " + show(r.overallGrade) +
-        "</td><td><b>Class Highest Percentage:</b> " + show(r.classHighest) + "</td></tr>" +
-        "<tr><td><b>Attendance:</b></td><td>Total Days: " + show(r.attendance.total) + "</td><td>Present: " + show(r.attendance.present) + "</td></tr>" +
-        '<tr><td><b>Teacher\'s Remarks:</b></td><td colspan="2">' + show(r.remarks) + "</td></tr></table>";
+      h += "</table>";
+      h += '</div><div class="pagebreak"><span>page 2</span></div><div class="card ex p2">';
+      h += '<table><tr><td class="sect" colspan="4">FORMATIVE ASSESSMENT</td></tr>' +
+        '<tr><th>Subject</th><th class="c">Max Marks</th><th class="c">Obtained Marks</th><th class="c">Grade</th></tr>' +
+        r.formative.map(function (x) {
+          return "<tr><td>" + esc(x.subject) + '</td><td class="c">' + show(x.max) + '</td><td class="c">' + show(x.marks) + "</td><td" + gcls(x.grade) + ">" + show(x.grade) + "</td></tr>";
+        }).join("") + "</table>";
+      h += '<table class="sec"><tr><td><b>Conduct</b></td><td class="c">' + show(r.conduct) + '</td></tr><tr><td><b>Arts</b></td><td class="c">' + show(r.arts) +
+        '</td></tr><tr><td><b>Co-curricular Activities</b></td><td' + gcls(r.activitiesGrade) + ">" + show(r.activitiesGrade) + "</td></tr></table>";
+      var att = r.attendance.present !== "" && r.attendance.total
+        ? esc(r.attendance.present) + " out of " + esc(r.attendance.total) + " school days"
+        : (r.attendance.present !== "" ? esc(r.attendance.present) + " days present" : "&mdash;");
+      h += '<table class="sec"><tr><td><b>Overall Grade</b></td><td' + gcls(r.overallGrade) + ' style="font-weight:700">' + show(r.overallGrade) + "</td></tr>" +
+        '<tr><td><b>Attendance</b> (days present out of school days)</td><td class="c" style="width:34%">' + att + "</td></tr></table>";
+      h += "<table><tr><th style=\"text-align:left\">Teacher's Remarks</th></tr><tr><td class=\"remarks\">" + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
       h += '<p class="key">A+ (90% and above), A (80%+), B (70%+), C (60%+), D (50%+), E (40%+), U (below 40%)</p>';
       h += '<div class="sigs">' + r.signatures.map(function (x) { return "<div>" + esc(x.name) + (x.name ? "<br>" : "") + esc(x.title) + "</div>"; }).join("") + "</div></div>";
       return h;
