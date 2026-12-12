@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BHS Midterm HOS Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Serif+4:wght@400;600;700&family=Public+Sans:wght@400;600;700&display=swap">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root { --bg: #eef1f6; --panel: #ffffff; --ink: #1c2333; --muted: #5d6779; --line: #c9d0dc; --brand: #1f3f8f; --brand-ink: #ffffff;
+            --err-bg: #fde8e8; --err: #8a1c1c; --info-bg: #e6edf9; --info: #1f3f8f; --u: #ffd6d6; --ok: #1e7a46; --warn: #b26a00; --gold: #c9a227; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Public Sans", "Segoe UI", system-ui, sans-serif; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+    .panel { background: var(--panel); border-radius: 12px; box-shadow: 0 2px 16px rgba(20, 30, 60, .08); padding: 22px 20px; }
+    header { text-align: center; }
+    header img { height: 72px; margin: 0 6px; }
+    h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 1.5rem; margin: 8px 0 2px; }
+    h2 { font-family: "Source Serif 4", Georgia, serif; font-size: 1.15rem; margin: 18px 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+    .tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .tabs button { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 999px; cursor: pointer; font: inherit; }
+    .tabs button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+    .row > div { flex: 1 1 180px; }
+    label { font-size: .85rem; font-weight: 600; display: block; margin-bottom: 4px; }
+    select, input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+    button.go { padding: 11px 18px; border: 0; border-radius: 8px; background: var(--brand); color: var(--brand-ink); font: inherit; font-weight: 600; cursor: pointer; }
+    button.go:disabled { opacity: .6; cursor: wait; }
+    button.ghost { padding: 9px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+    .msg { margin-top: 14px; padding: 12px 14px; border-radius: 8px; text-align: center; }
+    .msg.err { background: var(--err-bg); color: var(--err); }
+    .msg.info { background: var(--info-bg); color: var(--info); }
+    .note { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 10px; }
+    table.data th, table.data td { border-bottom: 1px solid #e3e7ee; padding: 7px 8px; text-align: left; vertical-align: middle; }
+    table.data th { background: #f4f6fa; font-weight: 600; position: sticky; top: 0; }
+    table.data td.n, table.data th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar { height: 10px; background: #e6eaf1; border-radius: 99px; overflow: hidden; min-width: 90px; }
+    .bar > i { display: block; height: 100%; background: var(--brand); }
+    .bar.done > i { background: var(--ok); }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: .78rem; font-weight: 600; }
+    .pill.ok { background: #dff3e7; color: var(--ok); } .pill.mid { background: #fff1db; color: var(--warn); } .pill.no { background: var(--err-bg); color: var(--err); }
+    .medal { display: inline-block; width: 26px; height: 26px; line-height: 26px; border-radius: 50%; text-align: center; font-weight: 700; font-size: .85rem; background: #eef1f6; }
+    .medal.m1 { background: #f5e6a8; } .medal.m2 { background: #e3e6ea; } .medal.m3 { background: #f0d2b4; }
+    .scroll { overflow-x: auto; }
+    details.miss { font-size: .85rem; } details.miss summary { cursor: pointer; color: var(--brand); }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .box h3 { margin: 0 0 8px; font-size: 1rem; }
+    .lock { max-width: 360px; margin: 0 auto; text-align: center; }
+    .hidden { display: none !important; }
+    .actions { text-align: center; margin-top: 14px; }
+    .cover { text-align: center; padding: 30px 0 8px; break-after: page; page-break-after: always; }
+    @media print { #out .card { break-after: page; page-break-after: always; } #out .card:last-child { break-after: auto; page-break-after: auto; } }
+    /* ---- printed card look ---- */
+    @font-face { font-family: "Kanz Al Marjaan"; src: url("https://res.cloudinary.com/dmukvplh6/raw/upload/v1763627530/Kanz-al-Marjaan_g3jfoy.ttf") format("truetype"); font-display: swap; }
+    @font-face { font-family: "AlFatemi"; src: url("https://res.cloudinary.com/dmukvplh6/raw/upload/v1766129880/AlFATEMI152_xcdonh.ttf") format("truetype"); font-display: swap; }
+    .card { background: #fff; color: #000; border: 2px solid #000; margin: 18px auto 0; padding: 12px 14px; max-width: 720px; }
+    .card table { width: 100%; border-collapse: collapse; margin-bottom: 7px; }
+    .card th, .card td { border: 1px solid #000; padding: 3px 6px; vertical-align: middle; }
+    .card th { background: #ececec; font-weight: 600; }
+    .card .c { text-align: center; width: 64px; }
+    .card .tot td { font-weight: 700; background: #f4f4f4; }
+    .card .U { background: var(--u); }
+    .card .sect { background: #dcdcdc; font-weight: 700; text-align: center; }
+    .card .top { display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .card .top img { width: 100%; max-height: 74px; object-fit: contain; }
+    .card .top .mid { text-align: center; }
+    .card .school { font-weight: 700; margin: 0; }
+    .card .hd { font-weight: 700; margin: 3px 0 0; }
+    .card .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; text-align: center; font-size: .92em; }
+    .card .sigs div { border-top: 1px solid #000; padding-top: 4px; }
+    .card .key { font-size: .8em; text-align: center; margin: 4px 0; }
+    .card .remarks { height: 92px; vertical-align: top; white-space: pre-wrap; }
+    /* DI card: one A4 page, school fonts */
+    .card.di { direction: rtl; font-family: "Kanz Al Marjaan", "Amiri", "Traditional Arabic", serif; font-size: 13px; line-height: 1.05; padding: 8px 10px; }
+    .card.di th, .card.di td { padding: 1.5px 5px; }
+    .card.di table { margin-bottom: 4px; }
+    .card.di .top { grid-template-columns: 64px 1fr 64px; margin-bottom: 4px; }
+    .card.di .top img { max-height: 58px; }
+    .card.di .g { font-family: "AlFatemi", "Kanz Al Marjaan", serif; font-size: 15px; text-align: center; width: 52px; }
+    .card.di .lat { direction: ltr; unicode-bidi: isolate; font-family: "Public Sans", Arial, sans-serif; font-size: 12px; }
+    .card.di .num { font-family: "Kanz Al Marjaan", "Amiri", serif; }
+    .card.di .school { font-size: 19px; font-weight: normal; }
+    .card.di .hd { font-size: 15px; font-weight: normal; margin-top: 1px; }
+    .card.di .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+    .card.di .adab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
+    .card.di .sigs { margin-top: 22px; }
+    .card.di th { font-weight: normal; }
+    .card.di .tot td { font-weight: normal; background: #efefef; }
+    .card.di .remarks { height: 110px; }
+    .card.di .key { font-size: 11px; margin: 2px 0; }
+    /* Progress report: one page, Badri HOS template */
+    .card.ex { font-family: "Times New Roman", "Source Serif 4", Georgia, serif; font-size: 12.5px; line-height: 1.15; padding: 10px 14px; }
+    .card.ex th, .card.ex td { padding: 2.5px 6px; }
+    .card.ex table { margin-bottom: 9px; }
+    .card.ex .top { grid-template-columns: 70px 1fr 70px; margin-bottom: 6px; }
+    .card.ex .top img { max-height: 62px; }
+    .card.ex .school { font-size: 15px; line-height: 1.25; }
+    .card.ex .hd { font-size: 15px; margin: 0; }
+    .card.ex .info td { border: 1px solid #000; }
+    .card.ex .lbl { font-weight: 700; }
+    .card.ex .two td:first-child, .card.ex .two th:first-child { width: 47%; }
+    .card.ex .two td:first-child { font-weight: 700; }
+    .card.ex .two.dev td:first-child { font-weight: 400; }
+    .card.ex .two th { text-align: left; background: #fff; }
+    .card.ex .sect { background: #d9d9d9; }
+    .card.ex .ovr td { font-weight: 700; }
+    .card.ex .remarks { height: 90px; }
+    .card.ex .sigs { margin-top: 34px; font-size: 12.5px; }
+    .card.ex .sigs div { border-top: 0; }
+    .card.ex .sigs div::before { content: ""; display: block; width: 78%; margin: 0 auto 4px; border-top: 1px solid #555; }
+    .card.ex .foot { text-align: center; font-size: 10px; margin: 6px 0 0; }
+    @media (max-width: 560px) { body:not(.fitting) .card.di .row2, body:not(.fitting) .card.di .adab { grid-template-columns: 1fr; } body:not(.fitting) .card { padding: 8px; } body:not(.fitting) .card .top { grid-template-columns: 52px 1fr 52px !important; } }
+    @page { size: A4 portrait; margin: 8mm; }
+    @media print {
+      body { background: #fff; }
+      .wrap { padding: 0; max-width: none; }
+      .no-print { display: none !important; }
+      .panel { box-shadow: none; padding: 0; }
+      .card { margin: 0 auto; max-width: none; }
+      .card th, .card .sect, .card .tot td, .card .U { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .card.di .row2, .card.di .adab { grid-template-columns: 1fr 1fr; }
+      .card { break-inside: avoid; page-break-inside: avoid; }
+      .card.di .remarks { height: 120px; }
+      .card.ex .remarks { height: 110px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <header class="no-print">
+        <img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1760945089/MSB_Logo_roc2tc.png" alt="MSB logo"><img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1765528689/BHS_LOGO_crop_atlgni.jpg" alt="BHS logo">
+        <h1>BHS Midterm Portal</h1>
+        <p class="sub">MSB Badri &middot; Classes 1&ndash;4 &middot; Midterm 2026-27 &middot; for HOS and staff</p>
+      </header>
+
+      <div id="lockView" class="lock no-print">
+        <form id="lockForm" autocomplete="off">
+          <label for="pin">Staff PIN</label>
+          <input id="pin" type="password" inputmode="numeric" maxlength="10" required>
+          <div style="margin-top:10px"><button class="go" id="unlockBtn" type="submit" style="width:100%">Open portal</button></div>
+        </form>
+        <div id="lockMsg"></div>
+      </div>
+
+      <div id="app" class="hidden">
+        <div class="tabs no-print" role="group" aria-label="Section">
+          <button type="button" data-tab="progress" aria-pressed="true">Progress report</button>
+          <button type="button" data-tab="rank" aria-pressed="false">Class ranks</button>
+          <button type="button" data-tab="print" aria-pressed="false">Print report cards</button>
+          <button type="button" data-tab="excel" aria-pressed="false">Marksheet (Excel)</button>
+        </div>
+
+        <!-- PROGRESS -->
+        <section id="tab-progress" class="no-print">
+          <div class="row">
+            <div><label for="pGrade">Grade</label><select id="pGrade"><option value="all">All classes (1 to 4)</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+            <div style="flex:0 0 auto"><button class="go" id="pGo" type="button">Check progress</button></div>
+          </div>
+          <p class="note">Shows how much of each class's marksheet the teachers have filled. Totals, %, grades and other automatic columns are not counted.</p>
+          <div id="pOut"></div>
+        </section>
+
+        <!-- RANK -->
+        <section id="tab-rank" class="hidden no-print">
+          <div id="rankLock" class="lock">
+            <p class="note" style="margin-bottom:10px">Class ranks are only for the HOS and DI Musaid. Enter the rank PIN.</p>
+            <form id="rankForm" autocomplete="off"><input id="rankPin" type="password" inputmode="numeric" maxlength="10" required>
+              <div style="margin-top:10px"><button class="go" type="submit" style="width:100%">Show ranks</button></div></form>
+            <div id="rankLockMsg"></div>
+          </div>
+          <div id="rankApp" class="hidden">
+            <div class="row">
+              <div><label for="rClass">Class</label><select id="rClass"></select></div>
+              <div><label for="rBy">Rank by</label><select id="rBy"><option value="overall">Overall % (7 subjects, includes DI)</option><option value="di">Dirasat Islamiyah %</option><option value="ex">Secular only (6 English-side subjects)</option></select></div>
+              <div style="flex:0 0 auto"><button class="go" id="rGo" type="button">Show ranks</button></div>
+            </div>
+            <p class="note">Choose a single class, or a grade to see the top 3 from every section and the grade's top 10. Ties share a position. Students with an incomplete marksheet are listed at the end without a position.</p>
+            <div id="rOut"></div>
+          </div>
+        </section>
+
+        <!-- PRINT -->
+        <section id="tab-print" class="hidden">
+          <div class="row no-print">
+            <div><label for="cClass">Class</label><select id="cClass"></select></div>
+            <div><label for="cType">Report card</label><select id="cType"><option value="both">Both (DI card + Progress report)</option><option value="di">DI card only</option><option value="exacts">Progress report only</option></select></div>
+            <div style="flex:0 0 auto"><button class="go" id="cGo" type="button">Prepare whole class</button></div>
+          </div>
+          <p class="note no-print">Loads every student's Midterm report card for the class. Then press Print, or choose "Save as PDF" in the print window to check them.</p>
+          <div id="cMsg" class="no-print"></div>
+          <div class="actions no-print" id="cActions" hidden><button class="go" type="button" onclick="fitForPrint(); window.print();">Print / Save as PDF</button></div>
+          <div id="out"></div>
+        </section>
+
+        <!-- EXCEL -->
+        <section id="tab-excel" class="hidden no-print">
+          <div class="row">
+            <div><label for="xClass">Class</label><select id="xClass"></select></div>
+            <div><label for="xTab">Marksheet</label><select id="xTab"><option value="Midterm DI">DI marksheet</option><option value="Midterm Exacts">Exacts marksheet</option><option value="both">Both, in one Excel file</option></select></div>
+            <div style="flex:0 0 auto"><button class="go" id="xGo" type="button">Download Excel</button></div>
+          </div>
+          <p class="note">Downloads the class's marksheet exactly as it stands now, as an Excel file (.xlsx).</p>
+          <div id="xMsg"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+<script>
+var BLOB = {"salt":"PZThGHRx6bTDGhQaPdXAoQ==","iv":"yPRzJqhO6RdNmMdQ","ct":"XF7jkQxpvM7++mE/zeiMzTMsPRhLIj+nF48lGW2H+XwE4S2TUvkKxcVX24wukZON2mQjuaBStHf3ISKYsullIy/GRgOVZElQDpDJJeSJdNr7aI2QsEOsbI8jKrQufJaW7yEvtFg7Y8zDo/dMfgk6rhH9ICvUaCZXX0oxWRrrJjxTNh+hibdhezCmw5CsD8t/B9G1XQnzbrJOOakNpDRPHXn7WwC3rH49M9Pp9azqEH7bUTaIiceeDbNTB/g0DFfI71X5z1GKR4opbSkUml1jyrfNiJBQy5fLhjzIjObEgEZOX3zYsnaHsfYogIBl6RNhCkiiMTRkvvzFpi3VWahBj3vppfDTfH8AUdTd8noOlTwdQP230yaUQx0iiNbutdc5YGemoOk8a9E7/UUkqIrNJdgItELvPeJTwt7iRn5dX6JnxZTITwxd1NZphUrVzif0x5DKPLA4mtafRsulvXzZKJi3vLRK81dK52SQ1ONFAXQhrqbXyFxiXRTcjtCqLuHQyw1VK8eFewKzapH7dLgLnbdexXEalN2CerMYJG9CxIkPpK73Upiykhw0U3tfEluC6jjRzN9OBQ5zzuv2BzlVxuxggiFaU0A63ah6Tr1GNhl1+w392Nf/biz+JNpqQUbFMksaqEJ4MJ5I6eYT6dtJ28a3fwqHWbujqUr3EG29XshY+fScY/NWz8NR+RhUrPDC+gFay+sa8+fwSa2HryYuVr3tQTRRnfGYl2okNgbQyJy3vivUGsA+pZ+mfypx0YsE5OIywrtN5lxKibG+fXTPckGsATy4YNKzqZJDMX4XK1MAAMMdyx08l/ynxzi8D0Juv9X+2NRTJqyoe4/5DTEtBYIXG7CaF3cSzAuyjvFC6jphMQ0LjNIsRJ8iBeDZJsgjrLrg//2uEFFkdI1B6mLx/pihH2xAggYr+Y7i4GzeZf0Yjoi5JLztKIFFXBskxKLrYuF93+4UEdhgh4Og35DYU1wW4rW2l6boX2uSaYHY7d4r6wU0FnT246+WDQWNyC5qoMc3V8heXvtwgWauFr224C7n3Vhl2VPv4iuJ6exlhg8iAxQHq3iMdnTw0Ff4Qs596x37T6idwAry1seAGFspWjmZs79GyDoD3TaUXBDBPhDAJG3EItIy2t98iOzyID/v0WKdby1sWIP3ENEK55a4XohI6G3NHOuXnv+hZLdh9Yw+w4ymp1GQuSjyKXLdhn7aiwgdO+xOSjQcuBZx7tc80bOyWzx3+XuPdleu7pDlbQpJTggi2JRi2RnoETqqFiULI9qSO4ZPhAIIM6amf88A/UY5urL9ZK1tPYRQ0czUeSBHfSS/4TUODtd0W5ShiqpwjRvjFCTuLWtreOEPZrWl4SBwyohaoyGSEd3gfonfAQI7Nk8swD6JzJAlkGv/DfxxHEK4ujHSxOi4OnB3uLwki72s2e4BOaAJa3xTVLrpyO25TTPbpoNoVu3aZ/MeonfgIyB0K06o2IOGo3R+MAy7KFN4gGU34onYuM8SGvz0A+SlFjSVowOHrtJQ6YyBTl5GlDnc8RtiVKLBOLycuno3HUaNGGimlgq/INj/h4tjXmtZnDoy9kvQZ4KSv62kIsk2moS/Sbs7ARihXZ1hTYAiAQHzuf2yzfkAOuTmxODGuTnKje3kx1QNLOlR+I1nU7zx0nemC0UsnBmpKRQN7RYPO6lu","rsalt":"bIf4IigSasfcoXSyWQeiVw==","rhash":"1m2xgfEnIc0Bb/NGDU5ixS9AC3BDTr/s2i4Wg1Q4BuM="};
+var API_URL = "https://script.google.com/macros/s/AKfycbxRRy0j2I4jCg1ZPVt8BgOWILLTss9md_LMQjVkU6axJWPIjsgi8UnmtBoQGTxsP-wm/exec";
+var IDS = null, PIN = "", CLASSES = [];
+["1","2","3","4"].forEach(function (g) { "ABCDEF".split("").forEach(function (s) { CLASSES.push(g + s); }); });
+var $ = function (id) { return document.getElementById(id); };
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function show(v) { return v === "" || v == null ? "&mdash;" : esc(v); }
+function msgHtml(kind, t) { return '<div class="msg ' + kind + '">' + esc(t) + "</div>"; }
+function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+
+/* ---------- unlock ---------- */
+async function decryptIds(pin) {
+  var enc = new TextEncoder();
+  var base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  var key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(BLOB.salt), iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(BLOB.iv) }, key, b64(BLOB.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$("lockForm").addEventListener("submit", async function (ev) {
+  ev.preventDefault();
+  var pin = $("pin").value.trim();
+  $("unlockBtn").disabled = true; $("unlockBtn").textContent = "Checking…";
+  try {
+    IDS = await decryptIds(pin); PIN = pin;
+    try { sessionStorage.setItem("bhsHosPin", pin); } catch (e) {}
+    openApp();
+  } catch (e) {
+    $("lockMsg").innerHTML = msgHtml("err", "That PIN is not correct.");
+  }
+  $("unlockBtn").disabled = false; $("unlockBtn").textContent = "Open portal";
+});
+(function autoUnlock() {
+  var p = null; try { p = sessionStorage.getItem("bhsHosPin"); } catch (e) {}
+  if (p) decryptIds(p).then(function (ids) { IDS = ids; PIN = p; openApp(); }).catch(function () {});
+})();
+function classOptions(withGrades) {
+  var h = "";
+  if (withGrades) h += '<optgroup label="Whole grade">' + ["1", "2", "3", "4"].map(function (g) { return '<option value="G' + g + '">Grade ' + g + " (all sections)</option>"; }).join("") + "</optgroup>";
+  h += '<optgroup label="Class">' + CLASSES.map(function (k) { return '<option value="' + k + '">' + k.charAt(0) + " " + k.charAt(1) + "</option>"; }).join("") + "</optgroup>";
+  return h;
+}
+function openApp() {
+  $("lockView").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("cClass").innerHTML = classOptions(false); $("xClass").innerHTML = classOptions(false); $("rClass").innerHTML = classOptions(true);
+}
+[].forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+  b.onclick = function () {
+    [].forEach.call(document.querySelectorAll(".tabs button"), function (x) { x.setAttribute("aria-pressed", x === b); });
+    ["progress", "rank", "print", "excel"].forEach(function (t) { $("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab); });
+  };
+});
+
+/* ---------- reading the marksheets ---------- */
+var gvN = 0;
+function gviz(id, sheet, range) {
+  return new Promise(function (res, rej) {
+    var cb = "__gv" + (++gvN) + "_" + Date.now(), s = document.createElement("script"), done = false;
+    var t = setTimeout(function () { fin(); rej(new Error("timeout")); }, 30000);
+    function fin() { done = true; clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+    window[cb] = function (d) { if (done) return; fin(); if (d && d.status === "ok") res(d.table); else rej(new Error((d && d.errors && d.errors[0] && d.errors[0].detailed_message) || "read error")); };
+    s.onerror = function () { if (!done) { fin(); rej(new Error("network")); } };
+    s.src = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=responseHandler:" + cb + "&headers=1&sheet=" + encodeURIComponent(sheet) + "&range=" + range + "&t=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+function cellText(c) { if (!c || c.v == null) return ""; if (c.f != null) return String(c.f); return String(c.v); }
+function cellNum(c) {
+  if (!c || c.v == null || c.v === "") return null;
+  var v = c.v;
+  if (typeof v === "number") { if (c.f && /%$/.test(c.f) && v <= 1.0001) v = v * 100; return v; }
+  var n = parseFloat(String(v).replace("%", "")); return isNaN(n) ? null : n;
+}
+// One tab -> { labels, max:[cells], students:[{roll,its,name,cells}] }
+async function readTab(cls, tab) {
+  var t = await gviz(IDS[cls], tab, tab === "Midterm DI" ? "A3:CZ90" : "A3:BZ90");
+  var labels = t.cols.map(function (c) { return String(c.label || "").trim(); });
+  var rows = (t.rows || []).map(function (r) { return r.c || []; });
+  var max = rows.length ? rows[0] : [];
+  var students = rows.slice(1).filter(function (c) { return cellText(c[1]).trim() !== ""; }).map(function (c) {
+    return { roll: cellText(c[0]), its: cellText(c[1]).replace(/\D/g, ""), name: cellText(c[2]), cells: c };
+  });
+  return { labels: labels, max: max, students: students };
+}
+var tabCache = {};
+function getTab(cls, tab, fresh) {
+  var k = cls + "|" + tab;
+  if (fresh || !tabCache[k]) tabCache[k] = readTab(cls, tab).catch(function (e) { delete tabCache[k]; throw e; });
+  return tabCache[k];
+}
+// run async jobs with limited concurrency
+async function pool(items, n, fn) {
+  var out = new Array(items.length), i = 0;
+  async function worker() { while (i < items.length) { var j = i++; out[j] = await fn(items[j], j); } }
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, worker));
+  return out;
+}
+
+/* ---------- 1. progress ---------- */
+var AUTO = /(^G$|^Grade$| Grade$|%|جملة|^Total$|Overall|Class Highest|Position|from DI tab|^Roll No$|^ITS No$|^الاسم$|^Student Name$)/;
+function entryCols(tab) { var c = []; tab.labels.forEach(function (l, i) { if (l && !AUTO.test(l)) c.push(i); }); return c; }
+function progressOf(tab) {
+  var cols = entryCols(tab), filled = 0, total = cols.length * tab.students.length, perCol = {}, perStu = [];
+  cols.forEach(function (i) { perCol[i] = 0; });
+  tab.students.forEach(function (s) {
+    var f = 0; cols.forEach(function (i) { if (cellText(s.cells[i]).trim() !== "") { f++; perCol[i]++; } });
+    filled += f; perStu.push({ s: s, f: f });
+  });
+  var empty = cols.filter(function (i) { return perCol[i] < tab.students.length; }).map(function (i) { return { label: tab.labels[i], have: perCol[i] }; });
+  return { pct: total ? filled / total * 100 : 0, filled: filled, total: total, students: tab.students.length,
+    complete: perStu.filter(function (x) { return x.f === cols.length; }).length, empty: empty };
+}
+function pill(p) { return p >= 99.95 ? '<span class="pill ok">Complete</span>' : p >= 50 ? '<span class="pill mid">In progress</span>' : p > 0 ? '<span class="pill no">Started</span>' : '<span class="pill no">Not started</span>'; }
+function barH(p) { return '<div class="bar' + (p >= 99.95 ? " done" : "") + '"><i style="width:' + Math.min(100, p).toFixed(1) + '%"></i></div>'; }
+function missH(pr, title) {
+  if (!pr.empty.length) return "";
+  return '<details class="miss"><summary>' + esc(title) + ": " + pr.empty.length + " column" + (pr.empty.length > 1 ? "s" : "") + " not complete</summary><ul>" +
+    pr.empty.map(function (e) { return "<li>" + esc(e.label) + " &mdash; " + e.have + " of " + pr.students + "</li>"; }).join("") + "</ul></details>";
+}
+$("pGo").onclick = async function () {
+  var g = $("pGrade").value, list = CLASSES.filter(function (k) { return g === "all" || k.charAt(0) === g; });
+  $("pGo").disabled = true; var n = 0;
+  $("pOut").innerHTML = msgHtml("info", "Reading " + list.length + " marksheets…");
+  var res = await pool(list, 4, async function (cls) {
+    try {
+      var di = await getTab(cls, "Midterm DI", true), ex = await getTab(cls, "Midterm Exacts", true);
+      n++; $("pOut").innerHTML = msgHtml("info", "Reading marksheets… " + n + " of " + list.length);
+      return { cls: cls, di: progressOf(di), ex: progressOf(ex) };
+    } catch (e) { n++; return { cls: cls, err: e.message }; }
+  });
+  var h = '<div class="scroll"><table class="data"><tr><th>Class</th><th class="n">Students</th><th>DI marksheet</th><th class="n">DI</th><th>Exacts marksheet</th><th class="n">Exacts</th><th>Status</th></tr>';
+  var allF = 0, allT = 0;
+  res.forEach(function (r) {
+    if (r.err) { h += "<tr><td><b>" + r.cls + '</b></td><td colspan="6">Could not read this marksheet (' + esc(r.err) + ")</td></tr>"; return; }
+    var both = (r.di.filled + r.ex.filled) / Math.max(1, r.di.total + r.ex.total) * 100;
+    allF += r.di.filled + r.ex.filled; allT += r.di.total + r.ex.total;
+    h += "<tr><td><b>" + r.cls + '</b></td><td class="n">' + r.di.students + "</td><td>" + barH(r.di.pct) + '</td><td class="n">' + r.di.pct.toFixed(0) + "%</td><td>" + barH(r.ex.pct) + '</td><td class="n">' + r.ex.pct.toFixed(0) + "%</td><td>" + pill(both) + "</td></tr>";
+    var m = missH(r.di, "DI") + missH(r.ex, "Exacts");
+    if (m) h += '<tr><td></td><td colspan="6">' + m + "</td></tr>";
+  });
+  h += "</table></div>";
+  var overall = allT ? allF / allT * 100 : 0;
+  $("pOut").innerHTML = '<p style="margin:14px 0 4px"><b>Overall: ' + overall.toFixed(0) + "% filled</b> across " + res.length + " classes. Checked " + new Date().toLocaleString() + ".</p>" + h;
+  $("pGo").disabled = false;
+};
+
+/* ---------- 2. ranks ---------- */
+async function rankPinOk(pin) {
+  var d = await crypto.subtle.digest("SHA-256", new Uint8Array([].concat(Array.from(b64(BLOB.rsalt)), Array.from(new TextEncoder().encode(pin)))));
+  var a = btoa(String.fromCharCode.apply(null, new Uint8Array(d)));
+  return a === BLOB.rhash;
+}
+$("rankForm").addEventListener("submit", async function (ev) {
+  ev.preventDefault();
+  if (await rankPinOk($("rankPin").value.trim())) { $("rankLock").classList.add("hidden"); $("rankApp").classList.remove("hidden"); }
+  else $("rankLockMsg").innerHTML = msgHtml("err", "That rank PIN is not correct.");
+});
+var EX_SUBJ = ["English Literature %", "Science %", "Social Studies %", "English Language %", "Urdu %", "Maths %"];
+async function classScores(cls) {
+  var ex = await getTab(cls, "Midterm Exacts", true), di = await getTab(cls, "Midterm DI", true);
+  var iO = ex.labels.indexOf("Overall %"), iD = di.labels.indexOf("%");
+  var iS = EX_SUBJ.map(function (l) { return ex.labels.indexOf(l); });
+  var dmap = {}; di.students.forEach(function (s) { dmap[s.its] = s; });
+  return ex.students.map(function (s) {
+    var d = dmap[s.its], parts = iS.map(function (i) { return i < 0 ? null : cellNum(s.cells[i]); });
+    var secular = parts.every(function (p) { return p != null; }) ? parts.reduce(function (a, b) { return a + b; }, 0) / parts.length : null;
+    return { cls: cls, roll: s.roll, its: s.its, name: s.name, overall: iO < 0 ? null : cellNum(s.cells[iO]), di: d && iD >= 0 ? cellNum(d.cells[iD]) : null, ex: secular };
+  });
+}
+function ranked(list, by) {
+  var have = list.filter(function (x) { return x[by] != null; }).sort(function (a, b) { return b[by] - a[by]; });
+  var pos = 0, last = null;
+  have.forEach(function (x, i) { var v = Math.round(x[by] * 100) / 100; if (v !== last) { pos = i + 1; last = v; } x.pos = pos; });
+  return { have: have, missing: list.filter(function (x) { return x[by] == null; }) };
+}
+function medal(p) { return '<span class="medal' + (p <= 3 ? " m" + p : "") + '">' + p + "</span>"; }
+function pct(v) { return v == null ? "&mdash;" : v.toFixed(2) + "%"; }
+function rankTable(r, by, showClass) {
+  var h = '<div class="scroll"><table class="data"><tr><th>Position</th>' + (showClass ? "<th>Class</th>" : "<th>Roll</th>") + '<th>Student</th><th class="n">Overall %</th><th class="n">DI %</th><th class="n">Secular %</th></tr>';
+  r.have.forEach(function (x) {
+    h += "<tr><td>" + medal(x.pos) + "</td><td>" + esc(showClass ? x.cls : x.roll) + "</td><td>" + esc(x.name) + '</td><td class="n">' + (by === "overall" ? "<b>" + pct(x.overall) + "</b>" : pct(x.overall)) +
+      '</td><td class="n">' + (by === "di" ? "<b>" + pct(x.di) + "</b>" : pct(x.di)) + '</td><td class="n">' + (by === "ex" ? "<b>" + pct(x.ex) + "</b>" : pct(x.ex)) + "</td></tr>";
+  });
+  if (!showClass) r.missing.forEach(function (x) { h += '<tr style="color:var(--muted)"><td>&ndash;</td><td>' + esc(x.roll) + "</td><td>" + esc(x.name) + '</td><td colspan="3">marks not complete yet</td></tr>'; });
+  return h + "</table></div>";
+}
+$("rGo").onclick = async function () {
+  var v = $("rClass").value, by = $("rBy").value, byName = { overall: "Overall %", di: "Dirasat Islamiyah %", ex: "Secular %" }[by];
+  $("rGo").disabled = true; $("rOut").innerHTML = msgHtml("info", "Reading marksheets…");
+  try {
+    if (v.charAt(0) !== "G") {
+      var r = ranked(await classScores(v), by);
+      $("rOut").innerHTML = "<h2>Class " + v.charAt(0) + " " + v.charAt(1) + " &mdash; ranked by " + byName + "</h2>" +
+        (r.have.length ? "" : msgHtml("info", "No student has complete marks for " + byName + " yet.")) + rankTable(r, by, false);
+    } else {
+      var g = v.charAt(1), secs = CLASSES.filter(function (k) { return k.charAt(0) === g; });
+      var all = await pool(secs, 3, function (k) { return classScores(k).catch(function () { return []; }); });
+      var h = "<h2>Grade " + g + " &mdash; top 3 in every section (by " + byName + ")</h2><div class=\"grid3\">";
+      secs.forEach(function (k, i) {
+        var r = ranked(all[i], by), top = r.have.filter(function (x) { return x.pos <= 3; });
+        h += '<div class="box"><h3>' + k.charAt(0) + " " + k.charAt(1) + "</h3>" + (top.length ? top.map(function (x) { return "<div style=\"margin:4px 0\">" + medal(x.pos) + " " + esc(x.name) + " &middot; <b>" + pct(x[by]) + "</b></div>"; }).join("") : '<span class="note">No complete marks yet</span>') + "</div>";
+      });
+      h += "</div>";
+      var gr = ranked([].concat.apply([], all), by); gr.have = gr.have.filter(function (x) { return x.pos <= 10; });
+      h += "<h2>Grade " + g + " &mdash; top 10 across all sections</h2>" + (gr.have.length ? rankTable(gr, by, true) : msgHtml("info", "No complete marks yet."));
+      $("rOut").innerHTML = h;
+    }
+  } catch (e) { $("rOut").innerHTML = msgHtml("err", "Could not read the marksheets: " + e.message); }
+  $("rGo").disabled = false;
+};
+
+/* ---------- 3. whole-class report cards ---------- */
+function apiCard(type, cls, its) {
+  var qs = "api=card&type=" + type + "&class=" + encodeURIComponent(cls) + "&its=" + its + "&pin=" + encodeURIComponent(PIN);
+  return fetch(API_URL + "?" + qs, { credentials: "omit" }).then(function (x) { return x.json(); });
+}
+$("cGo").onclick = async function () {
+  var cls = $("cClass").value, type = $("cType").value, types = type === "both" ? ["di", "exacts"] : [type];
+  $("cGo").disabled = true; $("cActions").hidden = true; $("out").innerHTML = "";
+  $("cMsg").innerHTML = msgHtml("info", "Reading the class list…");
+  try {
+    var ex = await getTab(cls, "Midterm Exacts", true), di = await getTab(cls, "Midterm DI", true);
+    var seen = {}, stu = [];
+    ex.students.concat(di.students).forEach(function (s) { if (s.its.length === 8 && !seen[s.its]) { seen[s.its] = 1; stu.push(s); } });
+    stu.sort(function (a, b) { return (parseFloat(a.roll) || 999) - (parseFloat(b.roll) || 999); });
+    if (!stu.length) throw new Error("No students found on this class's marksheet.");
+    var done = 0, problems = [];
+    var cards = await pool(stu, 4, async function (s) {
+      var parts = [];
+      for (var t = 0; t < types.length; t++) {
+        try {
+          var r = await apiCard(types[t], cls, s.its);
+          if (r.success) parts.push(r.type === "di" ? renderDi(r) : renderEx(r)); else problems.push(s.name + ": " + r.message);
+        } catch (e) { problems.push(s.name + ": could not load"); }
+      }
+      done++; $("cMsg").innerHTML = msgHtml("info", "Loading report cards… " + done + " of " + stu.length);
+      return parts.join("");
+    });
+    $("out").innerHTML = cards.join("");
+    $("cMsg").innerHTML = msgHtml(problems.length ? "err" : "info",
+      "Class " + cls + ": " + stu.length + " students, " + document.querySelectorAll("#out .card").length + " cards ready." + (problems.length ? " Problems: " + problems.join("; ") : ""));
+    $("cActions").hidden = false;
+  } catch (e) { $("cMsg").innerHTML = msgHtml("err", e.message); }
+  $("cGo").disabled = false;
+};
+
+/* ---------- 4. Excel ---------- */
+function sheetAoa(tab, title) {
+  var aoa = [[title], tab.labels];
+  aoa.push(tab.labels.map(function (l, i) { return cellText(tab.max[i]); }));
+  tab.students.forEach(function (s) {
+    aoa.push(tab.labels.map(function (l, i) {
+      var c = s.cells[i]; if (!c || c.v == null) return "";
+      if (typeof c.v === "number") { if (c.f && /%$/.test(c.f) && c.v <= 1.0001) return Math.round(c.v * 10000) / 100; return c.v; }
+      return cellText(c);
+    }));
+  });
+  return aoa;
+}
+$("xGo").onclick = async function () {
+  var cls = $("xClass").value, which = $("xTab").value, tabs = which === "both" ? ["Midterm DI", "Midterm Exacts"] : [which];
+  if (!window.XLSX) { $("xMsg").innerHTML = msgHtml("err", "The Excel tool did not load. Check the internet connection and reload the page."); return; }
+  $("xGo").disabled = true; $("xMsg").innerHTML = msgHtml("info", "Reading the marksheet…");
+  try {
+    var wb = XLSX.utils.book_new();
+    for (var i = 0; i < tabs.length; i++) {
+      var t = await getTab(cls, tabs[i], true);
+      var ws = XLSX.utils.aoa_to_sheet(sheetAoa(t, "BHS " + cls + " - " + tabs[i] + " 2026-27"));
+      ws["!cols"] = t.labels.map(function (l, j) { return { wch: j === 2 ? 30 : Math.min(28, Math.max(8, l.length + 2)) }; });
+      ws["!freeze"] = { xSplit: 3, ySplit: 3 };
+      XLSX.utils.book_append_sheet(wb, ws, tabs[i].replace("Midterm ", ""));
+    }
+    var name = "BHS " + cls + " - " + (which === "both" ? "Midterm DI and Exacts" : which) + ".xlsx";
+    XLSX.writeFile(wb, name);
+    $("xMsg").innerHTML = msgHtml("info", "Downloaded " + name);
+  } catch (e) { $("xMsg").innerHTML = msgHtml("err", "Could not read the marksheet: " + e.message); }
+  $("xGo").disabled = false;
+};
+
+/* ---------- card rendering (same as the parents' report card pages) ---------- */
+    var LOGOS = '<img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1760945089/MSB_Logo_roc2tc.png" alt="MSB logo">';
+    var LOGO_BHS = '<img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1765528689/BHS_LOGO_crop_atlgni.jpg" alt="BHS logo">';
+    function arDigits(v) { return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
+    function gcell(g) { return '<td class="g' + (g === "U" ? " U" : "") + '">' + show(g) + "</td>"; }
+
+    function block(b) {
+      var rows = b.rows.map(function (x) {
+        return "<tr" + (x.total ? ' class="tot"' : "") + "><td>" + esc(x.label) + "</td>" + gcell(x.grade) + "</tr>";
+      }).join("");
+      return "<table>" + (b.title ? '<tr><th colspan="2">' + esc(b.title) + "</th></tr>" : "") + rows + "</table>";
+    }
+    function section(sec) {
+      return '<div><table><tr><td class="sect">' + esc(sec.title) + "</td></tr></table>" + sec.blocks.map(block).join("") + "</div>";
+    }
+
+    function renderDi(r) {
+      var s = r.student;
+      var by = {};
+      r.sections.forEach(function (x) { by[x.title] = x; });
+      var h = '<div class="card di">' +
+        '<div class="top">' + LOGOS + '<div class="mid"><p class="school">' + esc(r.school) + '</p>' +
+        '<p class="hd">' + esc(r.heading) + " &mdash; للسنة الدراسية " + esc(arDigits(r.year)) + "</p></div>" + LOGO_BHS + "</div>" +
+        "<table><tr><th>الاسم:</th><td>" + show(s.name) + "</td><th>الدرجة:</th><td>" + esc(r.darajaAr) + "</td></tr>" +
+        '<tr><th>رقم:</th><td class="num">' + show(arDigits(s.roll)) + '</td><th>ITS:</th><td class="num">' + show(arDigits(s.its)) + "</td></tr></table>";
+      var q = by["القراْن المجيد"], l = by["لسان الدعوة"], t = by["التدريب"], m = by["المواقيت الدينية"], a = by["الادب"];
+      h += '<div class="row2">' + section(q) + section(l) + "</div>";
+      h += '<div class="row2">' + section(t) + section(m) + "</div>";
+      if (a) {
+        h += '<table><tr><td class="sect">' + esc(a.title) + "</td></tr></table>" +
+          '<div class="adab"><div>' + block(a.blocks[0]) + "</div><div>" + block(a.blocks[1]) + block(a.blocks[2]) + "</div></div>";
+      }
+      h += '<table><tr><td class="sect" colspan="3">المجموع &mdash; <span class="lat">Overall Achievement</span></td></tr><tr><th></th><th class="c">%</th><th class="c">الدرجة</th></tr>' +
+        r.overall.map(function (o) {
+          var lbl = /[A-Za-z]/.test(o.label) ? '<span class="lat">' + esc(o.label) + "</span>" : esc(o.label);
+          return "<tr><td>" + lbl + '</td><td class="c num">' + show(arDigits(o.pct)) + "</td>" + gcell(o.grade) + "</tr>";
+        }).join("") + "</table>";
+      h += '<table><tr><th style="width:18%">ملاحظات</th><td class="remarks">' + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
+      h += '<p class="key lat">' + esc(r.gradeKey) + "</p>";
+      h += '<div class="sigs">' + r.signatures.map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("") + "</div></div>";
+      return h;
+    }
+
+    function renderEx(r) {
+      var s = r.student;
+      var h = '<div class="card ex">' +
+        '<div class="top">' + LOGOS + '<div class="mid">' + r.schoolLines.map(function (x) { return '<p class="school">' + esc(x) + "</p>"; }).join("") +
+        '<p class="hd">' + esc(r.heading) + "</p></div>" + LOGO_BHS + "</div>";
+      h += '<table class="info"><tr><td colspan="2"><span class="lbl">Student\'s Name:</span> ' + show(s.name) + '</td><td style="width:30%"><span class="lbl">Class:</span> ' + esc(s.classLabel) + "</td></tr>" +
+        '<tr><td style="width:36%"><span class="lbl">ITS NO:</span> ' + show(s.its) + '</td><td><span class="lbl">Age:</span> ' + (s.age ? esc(s.age) : "") +
+        '</td><td><span class="lbl">Date:</span> ' + (r.date ? esc(r.date) : "") + "</td></tr></table>";
+      h += '<table class="two"><tr><th>Subject</th><th>Obtained Grade</th></tr>' +
+        r.subjects.map(function (x) { return "<tr><td>" + esc(x.subject) + '</td><td' + (x.grade === "U" ? ' class="U"' : "") + ">" + (x.grade ? esc(x.grade) : "") + "</td></tr>"; }).join("") +
+        '<tr class="ovr"><td>Overall Grade</td><td' + (r.overallGrade === "U" ? ' class="U"' : "") + ">" + (r.overallGrade ? esc(r.overallGrade) : "") + "</td></tr></table>";
+      h += '<table class="two dev">';
+      r.development.forEach(function (d) {
+        h += '<tr><td class="sect" colspan="2" style="font-weight:700">' + esc(d.title.toUpperCase()) + "</td></tr>" +
+          d.rows.map(function (x) { return "<tr><td>" + esc(x.label) + "</td><td>" + (x.value ? esc(x.value) : "") + "</td></tr>"; }).join("");
+      });
+      h += "</table>";
+      h += '<table style="margin-top:-9px"><tr><td style="width:32%"><span class="lbl">Attendance:</span></td><td style="width:34%"><span class="lbl">Total Days:</span> ' + (r.attendance.total ? esc(r.attendance.total) : "") +
+        '</td><td><span class="lbl">Total Present:</span> ' + (r.attendance.present !== "" ? esc(r.attendance.present) : "") + "</td></tr></table>";
+      h += '<table><tr><td style="width:15%" class="lbl">Teachers Remarks:</td><td class="remarks">' + (r.remarks ? esc(r.remarks) : "") + "</td></tr></table>";
+      h += '<div class="sigs">' + r.signatures.map(function (x) { return "<div>" + (x.name ? esc(x.name) : "&nbsp;") + "<br>" + esc(x.title) + "</div>"; }).join("") + "</div>";
+      h += '<p class="foot">' + esc(r.footer) + "</p></div>";
+      return h;
+    }
+
+    // ---- Always one printed page: if a card would run over (long remarks, small
+    // paper, phone printing), shrink it just enough to fit. Measured at print width.
+    var PRINT_W = 718, PRINT_H = 975;   // px at 96 dpi: fits A4 and US Letter with 8 mm margins
+    function fitForPrint() {
+      document.body.classList.add("fitting");
+      [].forEach.call(document.querySelectorAll("#out .card"), function (c) {
+        c.style.zoom = ""; c.style.width = PRINT_W + "px"; c.style.maxWidth = "none";
+        var z = Math.min(1, PRINT_H / c.offsetHeight);
+        if (z < 1) c.style.zoom = String(Math.floor(z * 1000) / 1000);
+      });
+    }
+    function unfit() {
+      document.body.classList.remove("fitting");
+      [].forEach.call(document.querySelectorAll("#out .card"), function (c) { c.style.zoom = ""; c.style.width = ""; c.style.maxWidth = ""; });
+    }
+    window.addEventListener("beforeprint", fitForPrint);
+    window.addEventListener("afterprint", unfit);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("print");
+      if (mq.addListener) mq.addListener(function (e) { if (e.matches) fitForPrint(); else unfit(); });
+    }
+
+</script>
+</body>
+</html>

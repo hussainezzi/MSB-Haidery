@@ -10,3 +10,4 @@ work on phones signed into several Google accounts.
 | `conduct.html` | Parents | Hasanaat / Tanbeeh log, opened from the card's Conduct mark |
 | `print.html` | Class teachers, HOS | Whole class or whole school as one PDF (staff PIN) |
 | `bhs/di.html`, `bhs/exacts.html` | Parents | BHS (classes 1-4) report cards |
+| `bhs/hos.html` | BHS HOS, DI Musaid | Marksheet progress, class ranks (second PIN), whole-class report card printing, marksheet Excel download (staff PIN) |
