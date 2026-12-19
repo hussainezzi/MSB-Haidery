@@ -178,7 +178,7 @@
           <div id="rankApp" class="hidden">
             <div class="row">
               <div><label for="rClass">Class</label><select id="rClass"></select></div>
-              <div><label for="rBy">Rank by</label><select id="rBy"><option value="overall">Overall % (7 subjects, includes DI)</option><option value="di">Dirasat Islamiyah %</option><option value="ex">Secular only (6 English-side subjects)</option></select></div>
+              <div><label for="rBy">Rank by</label><select id="rBy"><option value="overall">Overall % (8 subjects, includes DI)</option><option value="di">Dirasat Islamiyah %</option><option value="ex">Secular only (7 English-side subjects, incl. ICT)</option></select></div>
               <div style="flex:0 0 auto"><button class="go" id="rGo" type="button">Show ranks</button></div>
             </div>
             <p class="note">Choose a single class, or a grade to see the top 3 from every section and the grade's top 10. Ties share a position. Students with an incomplete marksheet are listed at the end without a position.</p>
@@ -292,10 +292,10 @@ async function readTab(cls, tab) {
   var labels = t.cols.map(function (c) { return String(c.label || "").trim(); });
   var rows = (t.rows || []).map(function (r) { return r.c || []; });
   var max = rows.length ? rows[0] : [];
-  var students = rows.slice(1).filter(function (c) { return cellText(c[1]).trim() !== ""; }).map(function (c) {
+  var students = rows.slice(1).filter(function (c) { return cellText(c[2]).trim() !== ""; }).map(function (c) {
     return { roll: cellText(c[0]), its: cellText(c[1]).replace(/\D/g, ""), name: cellText(c[2]), cells: c };
   });
-  return { labels: labels, max: max, students: students };
+  return { cls: cls, labels: labels, max: max, students: students };
 }
 var tabCache = {};
 function getTab(cls, tab, fresh) {
@@ -313,7 +313,8 @@ async function pool(items, n, fn) {
 
 /* ---------- 1. progress ---------- */
 var AUTO = /(^G$|^Grade$| Grade$|%|جملة|^Total$|Overall|Class Highest|Position|from DI tab|^Roll No$|^ITS No$|^الاسم$|^Student Name$)/;
-function entryCols(tab) { var c = []; tab.labels.forEach(function (l, i) { if (l && !AUTO.test(l)) c.push(i); }); return c; }
+// Co-curricular Activities is not reported for Grades 1-2 (Badri HOS, 19 Dec)
+function entryCols(tab) { var lower = /^[12]/.test(tab.cls || ""); var c = []; tab.labels.forEach(function (l, i) { if (l && !AUTO.test(l) && !(lower && /^Co-curricular/.test(l))) c.push(i); }); return c; }
 function progressOf(tab) {
   var cols = entryCols(tab), filled = 0, total = cols.length * tab.students.length, perCol = {}, perStu = [];
   cols.forEach(function (i) { perCol[i] = 0; });
@@ -370,7 +371,7 @@ $("rankForm").addEventListener("submit", async function (ev) {
   if (await rankPinOk($("rankPin").value.trim())) { $("rankLock").classList.add("hidden"); $("rankApp").classList.remove("hidden"); }
   else $("rankLockMsg").innerHTML = msgHtml("err", "That rank PIN is not correct.");
 });
-var EX_SUBJ = ["English Literature %", "Science %", "Social Studies %", "English Language %", "Urdu %", "Maths %"];
+var EX_SUBJ = ["English Literature %", "Science %", "Social Studies %", "English Language %", "Urdu %", "Maths %", "ICT %"];
 async function classScores(cls) {
   var ex = await getTab(cls, "Midterm Exacts", true), di = await getTab(cls, "Midterm DI", true);
   var iO = ex.labels.indexOf("Overall %"), iD = di.labels.indexOf("%");
