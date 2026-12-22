@@ -1,7 +1,35 @@
 {
   "cleanUrls": false,
   "rewrites": [
-    { "source": "/", "has": [{ "type": "host", "value": "msb-maintainance-desk.vercel.app" }], "destination": "/maintenance/index.html" },
-    { "source": "/", "has": [{ "type": "host", "value": "msb-maintenance-desk.vercel.app" }], "destination": "/maintenance/index.html" }
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "msb-maintainance-desk.vercel.app"
+        }
+      ],
+      "destination": "/maintenance/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "msb-maintenance-desk.vercel.app"
+        }
+      ],
+      "destination": "/maintenance/index.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "msb-haidery-maintenance.vercel.app"
+        }
+      ],
+      "destination": "/maintenance/index.html"
+    }
   ]
 }
