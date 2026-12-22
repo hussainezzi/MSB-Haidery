@@ -180,8 +180,8 @@
       <div class="logos"><img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1760945089/MSB_Logo_roc2tc.png" alt="MSB"> <img src="https://res.cloudinary.com/dmukvplh6/image/upload/v1765528689/BHS_LOGO_crop_atlgni.jpg" alt="BHS"></div>
       <h1>Maintenance Desk</h1>
       <p>Report anything broken or damaged, and follow it until it's fixed.</p>
-      <input id="passId" type="password" inputmode="numeric" placeholder="Pass ID" aria-label="Pass ID" required>
-      <div class="small" style="margin-top:8px">Use the same Pass ID as the Hasanaat app.</div>
+      <input id="passId" type="password" inputmode="numeric" placeholder="8-digit code" aria-label="8-digit code" maxlength="8" required>
+      <div class="small" style="margin-top:8px">Use your new 8-digit code from the Hasanaat app.</div>
       <button class="primary" id="loginBtn" type="submit">Sign in</button>
       <div id="loginMsg"></div>
     </form>
@@ -443,7 +443,7 @@
       var urgent = $('urgent').checked;
       var needs = urgent ? 'None' : cat.approval;
       btn.textContent = urgent ? '⚠️ Send as urgent' : (needs === 'None' ? 'Send to Admin' : 'Send for ' + needs + ' approval');
-      hint.textContent = urgent ? 'Goes straight to the Admin department' : (needs === 'None' ? 'Goes straight to the Admin department' : 'The ' + (needs === 'HOS' ? 'HOS' : 'Principal') + ' approves first, then Admin gets it');
+      hint.textContent = 'Goes straight to the Admin department';
     }
 
     // photo: shrink on the phone before sending (fast on slow networks)
